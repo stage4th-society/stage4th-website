@@ -28,8 +28,10 @@ h2{margin:26px 0 14px;font-family:"Noto Serif SC",serif;font-weight:900;font-siz
 h2 small{display:block;width:fit-content;margin-top:6px;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:15px;font-weight:700;background:var(--lime);padding:1px 10px;letter-spacing:.02em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px}
 .card{background:var(--bg);border:1px solid var(--line);overflow:hidden;color:inherit;text-decoration:none;display:flex;flex-direction:column}
-.card img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;filter:grayscale(1) contrast(1.05)}
+.card img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;filter:grayscale(1) contrast(1.05);transition:filter .5s ease}
 .card:hover img{filter:none}
+.card.lit img{filter:none}
+@media (prefers-reduced-motion:reduce){.card img{transition:none}}
 .card div{padding:10px 12px 12px}
 .role{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:700;font-size:20px;line-height:1.1}
 .name{font-family:"Noto Serif SC",serif;font-size:16px;font-weight:700;margin-top:4px;display:inline-block;background:var(--lime);padding:0 8px}
@@ -39,10 +41,16 @@ a.card:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .troupe{display:grid;grid-template-columns:1fr;gap:10px}
 .troupe a,.troupe span{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:1px solid var(--line);background:var(--bg);color:inherit;text-decoration:none;font-weight:500}
 .troupe svg{width:26px;height:26px;flex:none}
-.troupe .wx{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:10px 14px;border:1px solid var(--line);background:var(--bg)}
-.troupe .wx>span{min-height:0;padding:0;border:0}
-.troupe .wx img{width:min(200px,60vw);height:auto;display:block;image-rendering:pixelated}
-.troupe .wx small{font-size:13px;line-height:1.4;color:var(--soft)}
+.troupe .wx{border:1px solid var(--line);background:var(--bg)}
+.troupe .wx summary{list-style:none;cursor:pointer}
+.troupe .wx summary::-webkit-details-marker{display:none}
+.troupe .wx .row{border:0}
+.troupe .wx .more{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:0;padding:0;border:0;background:none;font-size:13px;font-weight:300;color:var(--soft)}
+.troupe .wx .more::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.troupe .wx[open] .more::after{transform:translateY(2px) rotate(-135deg)}
+.troupe .wx summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.troupe .wx img{width:min(200px,60vw);height:auto;display:block;image-rendering:pixelated;margin:2px 14px 0}
+.troupe .wx small{display:block;margin:8px 14px 14px;font-size:13px;line-height:1.4;color:var(--soft)}
 .note{font-size:13px;color:var(--soft);margin:14px 0 0}
 footer{text-align:center;padding:22px 0 0;margin-top:26px;border-top:3px solid var(--lime);font-size:14px}
 footer b{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:700;font-size:20px;display:block}
@@ -72,7 +80,7 @@ footer b{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-wei
 <script>
 {
 const ic={
-rn:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#ff2442"/><text x="12" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">小红书</text></svg>',
+rn:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#ff2442"/><text x="12" y="14.4" text-anchor="middle" font-size="6.4" font-weight="700" fill="#fff" font-family="sans-serif" textLength="18" lengthAdjust="spacingAndGlyphs">小红书</text></svg>',
 ig:'<svg viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f58529"/><stop offset=".5" stop-color="#dd2a7b"/><stop offset="1" stop-color="#8134af"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#g)"/><rect x="6" y="6" width="12" height="12" rx="3.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16" cy="8" r="1" fill="#fff"/></svg>',
 wx:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#07c160"/><ellipse cx="10" cy="11" rx="5.5" ry="4.5" fill="#fff"/><ellipse cx="14.5" cy="14" rx="4.5" ry="3.7" fill="#fff" stroke="#07c160" stroke-width="1"/></svg>'};
 const lab={rn:'小红书',ig:'Instagram',wx:'微信群'};
@@ -91,7 +99,8 @@ const card=c=>{const inner=`<img src="${c.img}" alt="${esc(c.name)}"><div><div c
 return c.url?`<a class="card" href="${esc(c.url)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="card">${inner}</div>`};
 document.getElementById('cast').innerHTML=cast.map(card).join('');
 document.getElementById('crew').innerHTML=crew.map(card).join('');
-document.getElementById('troupe').innerHTML=troupe.map(t=>{const i=`${ic[t.p]}<span style="all:unset">${esc(t.t)}</span>`;return t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">${i}</a>`:t.qr?`<div class="wx"><span>${i}</span><img src="${t.qr}" alt="第四面墙拆除队微信群二维码"><small>在微信里长按二维码加群（12 月 20 日前有效）</small></div>`:`<span>${i}</span>`}).join('');
+document.getElementById('troupe').innerHTML=troupe.map(t=>{const i=`${ic[t.p]}<span style="all:unset">${esc(t.t)}</span>`;return t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener">${i}</a>`:t.qr?`<details class="wx"><summary><span class="row">${i}<span class="more">群二维码</span></span></summary><img src="${t.qr}" alt="第四面墙拆除队微信群二维码"><small>在微信里长按二维码加群（12 月 20 日前有效）</small></details>`:`<span>${i}</span>`}).join('');
+if(matchMedia('(hover:none)').matches&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('lit',e.isIntersecting)),{rootMargin:'-35% 0px -35% 0px'});document.querySelectorAll('.card').forEach(c=>io.observe(c))}
 }
 </script>
 </body>
