@@ -15,6 +15,14 @@ npm run dev
 npm run build
 ```
 
+## Tests
+
+```sh
+npm test
+```
+
+GitHub also runs the tests on every push (`.github/workflows/tests.yml`). If one fails, a red cross appears next to the commit; open it to see which file to fix. The site is published either way. To get an email about failures, turn it on in your own GitHub notification settings, under System, then Actions.
+
 ## Deployment (Cloudflare Workers)
 
 The site runs on Cloudflare Workers through the `@astrojs/cloudflare` adapter. Worker settings live in `wrangler.jsonc`.
