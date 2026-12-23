@@ -409,18 +409,29 @@ const absoluteImage = new URL(image ?? "/assets/og-default.jpg", site.url).toStr
       // clock so a page served from cache since before a performance does not
       // keep advertising it. Same module the build uses — two copies of this
       // rule would drift, and the drift would be invisible until a show ended.
-      import { isPastDate, vancouverToday } from "../lib/eventFreshness.mjs";
+      import { featuredShows, isPastDate, vancouverToday } from "../lib/eventFreshness.mjs";
 
       const today = vancouverToday();
 
-      const showtimes = [...document.querySelectorAll<HTMLElement>("[data-showtime]")];
-      for (const el of showtimes) {
+      for (const el of document.querySelectorAll<HTMLElement>("[data-showtime]")) {
         if (isPastDate(el.dataset.showtime, today)) el.hidden = true;
       }
-      // The separator sits inside each entry, so whichever one is now first
-      // must not open with a line break.
-      const firstVisible = showtimes.find((el) => !el.hidden);
-      if (firstVisible) for (const br of firstVisible.querySelectorAll("br")) br.remove();
+
+      // Homepage: when a show ends, its block and ticket button go, the next
+      // announced show comes up, and its poster joins the past ones.
+      const shows = [...document.querySelectorAll<HTMLElement>("[data-upcoming-until]")].map(
+        (el) => ({ el, from: el.dataset.upcomingFrom ?? "", until: el.dataset.upcomingUntil ?? "" }),
+      );
+      const featured = featuredShows(shows, today);
+      for (const show of shows) {
+        show.el.hidden = !featured.includes(show);
+        // The separator sits inside each showtime, so whichever one is now
+        // first must not open with a line break.
+        show.el.querySelector("[data-showtime]:not([hidden])")?.querySelector("br")?.remove();
+      }
+      for (const el of document.querySelectorAll<HTMLElement>("[data-past-after]")) {
+        if (isPastDate(el.dataset.pastAfter, today)) el.hidden = false;
+      }
 
       for (const el of document.querySelectorAll<HTMLElement>("[data-event-end]")) {
         if (isPastDate(el.dataset.eventEnd, today)) el.textContent = el.dataset.pastLabel ?? el.textContent;

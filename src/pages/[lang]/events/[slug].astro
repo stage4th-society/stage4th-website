@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import { eventSlug } from "../../../data/events";
+import { lastDate, statusToday, vancouverToday } from "../../../lib/eventFreshness.mjs";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { copy, languages, site, type Lang } from "../../../data/site";
 
@@ -33,7 +34,7 @@ const statusLabel = {
   active: t.active,
   past: t.past,
   cancelled: t.cancelled,
-}[data.status];
+}[statusToday(data, vancouverToday())];
 
 // schema.org's EventStatusType has no "completed" member — a past event stays
 // EventScheduled, and the date is what tells Google it is over.
@@ -82,7 +83,7 @@ const jsonLd = {
     <div class="wrap content">
       <span
         class="eyebrow accent"
-        data-event-end={data.endDate ?? data.startDate}
+        data-event-end={data.status === "cancelled" ? undefined : lastDate(data)}
         data-past-label={t.past}
       >{statusLabel}</span>
       <h1 class="display"><em>{titleFirst}</em>{titleRest && <>{" "}{titleRest}</>}</h1>

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { eventSlug } from "../../../data/events";
+import { lastDate, upcomingEvents, vancouverToday } from "../../../lib/eventFreshness.mjs";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { copy, languages, siteEvents, site, type Lang } from "../../../data/site";
 
@@ -12,8 +13,8 @@ const lang = Astro.params.lang as Lang;
 const t = copy[lang];
 const e = siteEvents[lang];
 const events = await getCollection("events");
-const upcoming = events.filter((ev) => ev.data.status === "upcoming" || ev.data.status === "active");
-const past = events.filter((ev) => ev.data.status === "past" || ev.data.status === "cancelled");
+const upcoming = upcomingEvents(events, vancouverToday());
+const past = events.filter((ev) => !upcoming.includes(ev));
 const enCategories = [
   {
     key: "full-production",
@@ -121,7 +122,7 @@ const categories = lang === "zh" ? cnCategories : enCategories;
                   <span class="meta">{ev.data.dateTime}</span>
                   <span
                     class="status"
-                    data-event-end={ev.data.endDate ?? ev.data.startDate}
+                    data-event-end={lastDate(ev.data)}
                     data-past-label={t.past}
                   >{ev.data.status === "active" ? t.active : t.upcoming}</span>
                   <span class="arr">→</span>

@@ -1,9 +1,16 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
-import { eventSlug, upcomingEvent } from "../../data/events";
+import { eventSlug } from "../../data/events";
 import { inlineTokens } from "../../lib/inlineEmphasis.mjs";
-import { remainingShowtimes, vancouverToday } from "../../lib/eventFreshness.mjs";
+import {
+  featuredShows,
+  lastDate,
+  remainingShowtimes,
+  statusToday,
+  upcomingEvents,
+  vancouverToday,
+} from "../../lib/eventFreshness.mjs";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { copy, languages, siteHero, siteFeatured, siteAbout, siteUpcoming, site, type Lang } from "../../data/site";
 
@@ -18,6 +25,7 @@ const featured = siteFeatured[lang];
 const about = siteAbout[lang];
 const u = siteUpcoming[lang];
 const events = await getCollection("events");
+const today = vancouverToday();
 
 const categoryLabels = {
   en: {
@@ -38,24 +46,32 @@ const categoryLabels = {
   },
 } as const;
 
-const pastEvents = events
-  .filter((event) => event.data.status === "past")
+// The poster of a show that is not over yet waits in this row, hidden. The
+// browser reveals it the day after the last performance.
+const archive = events
+  .filter((event) => event.data.status !== "cancelled")
   .sort(
     (a, b) =>
       Date.parse(b.data.startDate) - Date.parse(a.data.startDate)
-  );
+  )
+  .map((event) => ({ event, isPast: statusToday(event.data, today) === "past" }));
 
-// Everything this block shows comes from the featured event's markdown, so
-// announcing a new show is a one-file change.
-const upcoming = upcomingEvent(events);
-const upcomingCategory = upcoming
-  ? categoryLabels[lang][upcoming.data.category]
-  : "";
-const upcomingTitle = upcoming && (lang === "zh" ? upcoming.data.titleZh : upcoming.data.titleEn);
-const excerpt = upcoming && (lang === "zh" ? upcoming.data.homeExcerptZh : upcoming.data.homeExcerptEn);
-// Filtered here so a visitor with no JavaScript still sees a truthful list;
-// the browser filters again for dates that passed after this build ran.
-const showtimes = remainingShowtimes(upcoming?.data.showtimes, vancouverToday());
+// Everything a block shows comes from the event's markdown, so announcing a
+// new show is a one-file change. Every announced show gets a block, and the
+// ones not featured yet stay hidden until the browser finds it is their turn.
+const upcoming = upcomingEvents(events, today)
+  .map(({ data }) => ({
+    data,
+    from: data.startDate.slice(0, 10),
+    until: lastDate(data),
+    title: lang === "zh" ? data.titleZh : data.titleEn,
+    excerpt: (lang === "zh" ? data.homeExcerptZh : data.homeExcerptEn) ?? "",
+    // Filtered here so a visitor with no JavaScript still sees a truthful list;
+    // the browser filters again for dates that passed after this build ran.
+    showtimes: remainingShowtimes(data.showtimes, today),
+  }))
+  .filter((show) => show.excerpt);
+const featuredNow = featuredShows(upcoming, today);
 const title = `${site.brand[lang].primary}`;
 ---
 
@@ -63,33 +79,38 @@ const title = `${site.brand[lang].primary}`;
   
 
   <!-- UPCOMING -->
-  {upcoming && excerpt && (
-    <section class="upcoming">
+  {upcoming.map((show, showIndex) => (
+    <section
+      class="upcoming"
+      data-upcoming-from={show.from}
+      data-upcoming-until={show.until}
+      hidden={!featuredNow.includes(show)}
+    >
       <div class="wrap">
         <div class="head">
           <span class="eyebrow">{u.eyebrow}</span>
-          <h2 class="display">{upcomingCategory}</h2>
+          <h2 class="display">{categoryLabels[lang][show.data.category]}</h2>
         </div>
 
         <div class="grid">
           <div class="upcoming-image">
             <Image
-              src={upcoming.data.posterImage}
-              alt={upcomingTitle}
+              src={show.data.posterImage}
+              alt={show.title}
               widths={[520, 800, 1200]}
               sizes="(max-width: 900px) min(100vw - 40px, 600px), min(37vw, 514px)"
-              priority
+              priority={showIndex === 0}
             />
           </div>
 
           <div class="upcoming-text">
-            <h2 class="display"><em>{upcomingTitle}</em></h2>
+            <h2 class="display"><em>{show.title}</em></h2>
 
             {/* One paragraph separated by <br><br>, matching the spacing this
                 block has always had — .upcoming-text is a 32px-gap flex column,
                 so splitting into real <p> elements would change the rhythm. */}
             <p>
-              {excerpt.split("\n\n").map((para, i) => (
+              {show.excerpt.split("\n\n").map((para, i) => (
                 <>
                   {i > 0 && <><br /><br /></>}
                   {inlineTokens(para).map((tok) =>
@@ -100,18 +121,18 @@ const title = `${site.brand[lang].primary}`;
                   )}
                 </>
               ))}
-              {showtimes.length > 0 && <><br /><br /></>}
-              {showtimes.map((slot, i) => (
+              {show.showtimes.length > 0 && <><br /><br /></>}
+              {show.showtimes.map((slot, i) => (
                 <span data-showtime={slot.date}>
                   {i > 0 && <br />}<strong>{lang === "zh" ? slot.zh : slot.en}</strong>
                 </span>
               ))}
             </p>
 
-            {upcoming.data.ticketUrl && (
+            {show.data.ticketUrl && (
               <a
                 class="btn"
-                href={upcoming.data.ticketUrl}
+                href={show.data.ticketUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -122,7 +143,7 @@ const title = `${site.brand[lang].primary}`;
         </div>
       </div>
     </section>
-  )}
+  ))}
 
 
   <!-- FEATURED -->
@@ -133,10 +154,12 @@ const title = `${site.brand[lang].primary}`;
       </div>
 
       <div class="poster-carousel">
-        {pastEvents.map((event, i) => (
+        {archive.map(({ event, isPast }, i) => (
           <a
             class="archive-poster"
             href={`/${lang}/events/${eventSlug(event)}`}
+            hidden={!isPast}
+            data-past-after={isPast ? undefined : lastDate(event.data)}
           >
             <Image
               src={event.data.posterImage}
@@ -145,7 +168,7 @@ const title = `${site.brand[lang].primary}`;
                 : event.data.titleZh}
               widths={[260, 520, 780]}
               sizes="260px"
-              priority={!upcoming && i === 0}
+              priority={upcoming.length === 0 && i === 0}
             />
           </a>
         ))}

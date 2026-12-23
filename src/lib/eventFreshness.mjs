@@ -12,16 +12,21 @@
  * The viewer's clock is not the right reference — a Sunday matinee in
  * Vancouver is not over because it is already Monday in Shanghai.
  *
+ * Put together from parts, because the order in which a locale prints a date
+ * is up to the browser, and the wrong order would misjudge every show.
+ *
  * @param {Date} [now]
  * @returns {string}
  */
 export function vancouverToday(now = new Date()) {
-  return new Intl.DateTimeFormat("en-CA", {
+  const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Vancouver",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(now);
+  }).formatToParts(now);
+  const part = (type) => parts.find((p) => p.type === type).value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
 /**
@@ -51,4 +56,63 @@ export function isPastDate(dateish, today) {
  */
 export function remainingShowtimes(showtimes, today) {
   return (showtimes ?? []).filter((s) => !isPastDate(s.date, today));
+}
+
+/**
+ * The last day of a run: the latest date its file mentions. Not just endDate,
+ * because a forgotten endDate would end the run after its first performance.
+ *
+ * @param {{ startDate: string, endDate?: string, showtimes?: { date: string }[] }} event
+ * @returns {string} `YYYY-MM-DD`
+ */
+export function lastDate({ startDate, endDate = startDate, showtimes = [] }) {
+  return [startDate, endDate, ...showtimes.map((s) => s.date)]
+    .map((date) => date.slice(0, 10))
+    .sort()
+    .at(-1);
+}
+
+/**
+ * What an event's status means today. Nobody has to edit the file when a run
+ * ends: once its last date is over, "upcoming" and "active" read as "past".
+ *
+ * @template {string} S
+ * @param {{ status: S, startDate: string, endDate?: string, showtimes?: { date: string }[] }} event
+ * @param {string} today `YYYY-MM-DD`
+ * @returns {S | "past"}
+ */
+export function statusToday(event, today) {
+  const announced = event.status === "upcoming" || event.status === "active";
+  return announced && isPastDate(lastDate(event), today) ? "past" : event.status;
+}
+
+/**
+ * Announced shows that are not over yet, soonest first. Empty between seasons.
+ *
+ * @template {{ data: { status: string, startDate: string, endDate?: string, showtimes?: { date: string }[] } }} T
+ * @param {T[]} events
+ * @param {string} today `YYYY-MM-DD`
+ * @returns {T[]}
+ */
+export function upcomingEvents(events, today) {
+  return events
+    .filter((e) => ["upcoming", "active"].includes(statusToday(e.data, today)))
+    // Compared as strings: Date.parse reads a date without a time as midnight
+    // UTC, which puts it before a show on the previous evening in Vancouver.
+    .sort((a, b) => a.data.startDate.localeCompare(b.data.startDate));
+}
+
+/**
+ * Which announced shows the homepage features: the soonest one that is not
+ * over, and any that begins before that one ends. Later shows wait, so a whole
+ * season can be announced at once, yet no show is missing while it is on.
+ *
+ * @template {{ from: string, until: string }} T
+ * @param {T[]} shows soonest first, with dates as `YYYY-MM-DD`
+ * @param {string} today `YYYY-MM-DD`
+ * @returns {T[]}
+ */
+export function featuredShows(shows, today) {
+  const current = shows.filter((show) => !isPastDate(show.until, today));
+  return current.filter((show) => show.from <= current[0].until);
 }
