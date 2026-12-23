@@ -37,4 +37,5 @@ There is no CMS: content is edited in these files and published through git.
 The site does collect some visitor data:
 
 - The contact page form posts to Formspree (`src/pages/[lang]/contact.astro`).
-- Google Analytics (GA4) loads on every page (`src/layouts/BaseLayout.astro`).
+- Google Analytics (GA4) loads on every page that uses `src/layouts/BaseLayout.astro`. The cast page at `/paw/` does not, so its visits are missing from GA4.
+- Cloudflare Web Analytics runs on every page, including `/paw/`. Cloudflare adds its script as it serves each page, so you will not find it in the code. To see the numbers or turn it off, open Web Analytics in the Cloudflare dashboard.

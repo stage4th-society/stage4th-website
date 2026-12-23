@@ -5,7 +5,7 @@
 - [x] Confirm primary audience: general audience first; funders and theatre collaborators second.
 - [x] Confirm MVP maintenance model: Markdown first, CMS later.
 - [x] Confirm initial deployment model: free Cloudflare Pages subdomain first.
-- [x] Confirm no forms or user data collection for MVP. (Superseded: the contact page now has a Formspree form, and the site loads Google Analytics.)
+- [x] Confirm no forms or user data collection for MVP. (Superseded: the contact page now has a Formspree form, and the site uses Google Analytics and Cloudflare Web Analytics.)
 - [x] Decide initial site language behavior:
   - Recommended: `/en` and `/zh` routes.
   - Recommended: browser-language redirect on first visit, plus manual language switch.
@@ -163,7 +163,7 @@
 - [x] Connect repository to Cloudflare. (Cloudflare Workers, not Pages.)
 - [x] Configure the Workers build (`wrangler.jsonc` and the `@astrojs/cloudflare` adapter).
 - [x] Deploy to the free `workers.dev` URL.
-- [ ] Add Cloudflare Web Analytics. (Not done. The site uses Google Analytics (GA4) instead.)
+- [x] Add Cloudflare Web Analytics. (Runs on every page. Cloudflare adds it automatically, so the setting is in its dashboard, not in this repo. The site also uses Google Analytics (GA4).)
 - [x] Document deployment steps in `README.md`.
 
 ## 8. QA Checklist
