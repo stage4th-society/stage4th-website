@@ -6,7 +6,7 @@ dist/
 .env.*
 npm-debug.log*
 
-# Local source asset drops. The website uses curated copies in public/assets/.
+# Local source asset drops. The website uses curated copies in public/assets/ and src/assets/.
 /Events/
 /LOGO/
 /Social Media/

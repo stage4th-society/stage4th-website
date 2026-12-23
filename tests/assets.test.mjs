@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -31,6 +31,24 @@ test("every /assets/... path referenced from src exists in public/", () => {
   }
 
   assert.deepEqual(missing, [], `broken asset references:\n  ${missing.join("\n  ")}`);
+});
+
+// Posters live in src/assets/ so the build can make the small copies visitors
+// download. The scan above only knows public/ paths, so it cannot see them.
+// Matching against the names on disk also catches a wrong capital letter, which
+// passes on a Mac and then fails in the Linux build that deploys the site.
+test("every event poster exists in src/assets/", () => {
+  const assets = new Set(walk(join(srcDir, "assets")));
+  const missing = [];
+
+  for (const file of walk(join(srcDir, "content", "events")).filter((f) => f.endsWith(".md"))) {
+    const poster = readFileSync(file, "utf8").match(/^posterImage:\s*["']?([^"'\n]+)/m)?.[1];
+    if (!poster || !assets.has(resolve(dirname(file), poster))) {
+      missing.push(`${relative(root, file)} -> ${poster}`);
+    }
+  }
+
+  assert.deepEqual(missing, [], `posters not found in src/assets/:\n  ${missing.join("\n  ")}`);
 });
 
 test("astro.config, site.ts, and robots.txt all name the same origin", () => {

@@ -4,7 +4,7 @@ import { z } from "astro/zod";
 
 const events = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/events" }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     status: z.enum(["upcoming", "active", "past", "cancelled"]),
     category: z.enum(["full-production", "black-box", "script-reading", "staged-reading", "acting-workshop", "meetup"]),
     titleZh: z.string(),
@@ -54,7 +54,9 @@ const events = defineCollection({
     descriptionEn: z.string(),
     playwrightZh: z.string(),
     playwrightEn: z.string(),
-    posterImage: z.string(),
+    // Lives in src/assets/, written as a path relative to the event file. The
+    // build makes the small copies visitors download, so upload the original.
+    posterImage: image(),
     bannerImage: z.string(),
     programFiles: z.array(
       z.object({

@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import { eventSlug } from "../../../data/events";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
@@ -112,7 +113,12 @@ const jsonLd = {
     <div class="wrap split">
       <aside class="poster-col">
         <div class="poster-frame">
-          <img src={data.posterImage} alt={`${title} poster`} />
+          <Image
+            src={data.posterImage}
+            alt={`${title} poster`}
+            widths={[430, 860, 1200, 1600]}
+            sizes="(max-width: 900px) calc(100vw - 66px), 430px"
+          />
         </div>
         {data.awards?.length > 0 && (
           <div class="awards">
@@ -182,7 +188,7 @@ const jsonLd = {
   .split { display: grid; grid-template-columns: 0.8fr 1.4fr; gap: 80px; align-items: start; }
   .poster-col { position: sticky; top: 120px; }
   .poster-frame { background: var(--paper); border: 1px solid var(--line); padding: 12px; }
-  .poster-frame img { width: 100%; display: block; }
+  .poster-frame img { width: 100%; height: auto; display: block; }
   .awards { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--ink-soft); }
   .copy .eyebrow { margin-bottom: 20px; display: inline-flex; }
   .copy h2.display { font-size: clamp(40px, 5vw, 72px); margin-bottom: 28px; }

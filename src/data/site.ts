@@ -9,7 +9,6 @@ export const site = {
   xiaohongshu: "http://xhslink.com/m/7VOFBgRY4ym",
   wechatId: "van_fwd",
   logo: "/assets/logo/logo.png",
-  past: "/assets/events/proof/poster.png",
   xhsQr: "/assets/social/xhs-qr.png",
   brand: {
     zh: { primary: "第四面墙拆除队", secondary: "Stage 4th Society" },

@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import { eventSlug, upcomingEvent } from "../../data/events";
 import { inlineTokens } from "../../lib/inlineEmphasis.mjs";
@@ -72,7 +73,13 @@ const title = `${site.brand[lang].primary}`;
 
         <div class="grid">
           <div class="upcoming-image">
-            <img src={upcoming.data.posterImage} alt={upcomingTitle} />
+            <Image
+              src={upcoming.data.posterImage}
+              alt={upcomingTitle}
+              widths={[520, 800, 1200]}
+              sizes="(max-width: 900px) min(100vw - 40px, 600px), min(37vw, 514px)"
+              priority
+            />
           </div>
 
           <div class="upcoming-text">
@@ -126,16 +133,19 @@ const title = `${site.brand[lang].primary}`;
       </div>
 
       <div class="poster-carousel">
-        {pastEvents.map((event) => (
+        {pastEvents.map((event, i) => (
           <a
             class="archive-poster"
             href={`/${lang}/events/${eventSlug(event)}`}
           >
-            <img
+            <Image
               src={event.data.posterImage}
               alt={lang === "en"
                 ? event.data.titleEn
                 : event.data.titleZh}
+              widths={[260, 520, 780]}
+              sizes="260px"
+              priority={!upcoming && i === 0}
             />
           </a>
         ))}

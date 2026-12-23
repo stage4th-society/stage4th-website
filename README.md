@@ -29,7 +29,8 @@ The site runs on Cloudflare Workers through the `@astrojs/cloudflare` adapter. W
 
 - Event content lives in `src/content/events`.
 - Shared site copy and contact links live in `src/data/site.ts`.
-- Static images and PDFs live in `public/assets`.
+- Event posters live in `src/assets/events/<show>/`. Upload the full-size original; every build makes the small copies that visitors download. In the event file, write the path as `posterImage: "../../assets/events/<show>/poster.png"`. A wrong path fails the build.
+- All other images and PDFs live in `public/assets` and are served exactly as uploaded.
 
 There is no CMS: content is edited in these files and published through git.
 
