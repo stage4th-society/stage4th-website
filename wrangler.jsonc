@@ -11,6 +11,11 @@
   // Cloudflare vite plugin rejects because it validates the config before the
   // build has produced that file.
   "main": "@astrojs/cloudflare/entrypoints/server",
+  // Just this setting, no directory or binding: without it, an unknown URL
+  // gets an empty 404 response instead of the 404.html the build produces.
+  "assets": {
+    "not_found_handling": "404-page"
+  },
   "observability": {
     "enabled": true
   }
