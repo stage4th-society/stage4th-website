@@ -38,7 +38,7 @@ The site runs on Cloudflare Workers through the `@astrojs/cloudflare` adapter. W
 - Event content lives in `src/content/events`.
 - Shared site copy and contact links live in `src/data/site.ts`.
 - Event posters live in `src/assets/events/<show>/`. Upload the full-size original; every build makes the small copies that visitors download. In the event file, write the path as `posterImage: "../../assets/events/<show>/poster.png"`. A wrong path fails the build.
-- Nothing needs editing when a run ends. The day after the last date in the event file, Vancouver time, the homepage drops the show and its ticket button, moves the poster to the past events, and brings up the next announced show. Shows whose runs overlap are featured together. If a show is cancelled, set `status: cancelled` by hand.
+- Nothing needs editing when a run ends. The day after the last date in the event file, Vancouver time, the homepage drops the show, moves its poster to the past events, and brings up the next announced show. The ticket button goes too, both there and on the show's own page. The visitor's browser makes the switch, so anyone with JavaScript turned off sees the site as it was at the last deploy. Shows whose runs overlap are featured together. If a show is cancelled, set `status: cancelled` by hand.
 - All other images and PDFs live in `public/assets` and are served exactly as uploaded.
 
 There is no CMS: content is edited in these files and published through git.

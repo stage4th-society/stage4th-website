@@ -436,6 +436,11 @@ const absoluteImage = new URL(image ?? "/assets/og-default.jpg", site.url).toStr
       for (const el of document.querySelectorAll<HTMLElement>("[data-event-end]")) {
         if (isPastDate(el.dataset.eventEnd, today)) el.textContent = el.dataset.pastLabel ?? el.textContent;
       }
+
+      // Event page: the ticket button goes when the show is over.
+      for (const el of document.querySelectorAll<HTMLElement>("[data-tickets-until]")) {
+        if (isPastDate(el.dataset.ticketsUntil, today)) el.hidden = true;
+      }
     </script>
   </body>
 </html>
